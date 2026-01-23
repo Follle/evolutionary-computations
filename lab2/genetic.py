@@ -92,7 +92,7 @@ class GeneticAlgorithm:
                 mutated[i] = np.clip(mutated[i], self.bounds[i][0], self.bounds[i][1])
         return mutated
     
-    def run(self):
+    def run(self, verbose=True):
         """Основной цикл генетического алгоритма"""
         # Инициализация популяции
         population = self.initialize_population()
@@ -112,9 +112,8 @@ class GeneticAlgorithm:
             best_individual = population[best_index]
             best_value = self.func(best_individual)
             
-            if generation % 20 == 0 or generation == self.generations - 1:
-                print(f"Поколение {generation}: Лучшее значение функции = {best_value:.6f}")
-                print(f"Лучшие параметры: {best_individual}")
+            if verbose and (generation % 20 == 0 or generation == self.generations - 1):
+                print(f"  Поколение {generation}: Лучшее значение функции = {best_value:.6f}")
             
             # Селекция
             selected = self.selection(population, fitness)
@@ -143,13 +142,14 @@ class GeneticAlgorithm:
         best_individual = population[best_index]
         best_value = self.func(best_individual)
         
-        print(f"\nРезультат:")
-        print(f"Минимум функции: {best_value:.10f}")
-        print(f"Параметры: {best_individual}")
+        if verbose:
+            print(f"  Результат:")
+            print(f"  Минимум функции: {best_value:.10f}")
+            print(f"  Параметры: {best_individual}")
         
         return best_individual, best_value
     
-    def plot_history(self):
+    def plot_history(self, title="Сходимость генетического алгоритма"):
         """Визуализация истории сходимости"""
         plt.figure(figsize=(10, 6))
         generations = range(len(self.best_fitness_history))
@@ -159,7 +159,7 @@ class GeneticAlgorithm:
         
         plt.xlabel('Поколение')
         plt.ylabel('Приспособленность (fitness)')
-        plt.title('Сходимость генетического алгоритма')
+        plt.title(title)
         plt.legend()
         plt.grid(True, alpha=0.3)
         plt.tight_layout()
@@ -191,80 +191,177 @@ def rosenbrock_function(x):
     return sum([100 * (x[i+1] - x[i]**2)**2 + (1 - x[i])**2 
                 for i in range(len(x)-1)])
 
-# Демонстрация работы алгоритма
+
+def plot_function_2d(func, best_solution, best_value, bounds, func_name):
+    """Визуализация 2D функции с найденным минимумом"""
+    # Создание сетки для визуализации
+    x = np.linspace(bounds[0][0], bounds[0][1], 100)
+    y = np.linspace(bounds[1][0], bounds[1][1], 100)
+    X, Y = np.meshgrid(x, y)
+    
+    # Вычисление значений функции
+    Z = np.zeros_like(X)
+    for i in range(X.shape[0]):
+        for j in range(X.shape[1]):
+            Z[i, j] = func([X[i, j], Y[i, j]])
+    
+    # Построение графика
+    plt.figure(figsize=(12, 5))
+    
+    # Контурный график
+    plt.subplot(1, 2, 1)
+    contour = plt.contour(X, Y, Z, 50, cmap='viridis', alpha=0.8)
+    plt.colorbar(contour)
+    plt.scatter(best_solution[0], best_solution[1], c='red', s=100, 
+               marker='*', label='Найденный минимум')
+    plt.xlabel('x1')
+    plt.ylabel('x2')
+    plt.title(f'Функция {func_name} (контурный график)')
+    plt.legend()
+    
+    # 3D поверхность
+    ax = plt.subplot(1, 2, 2, projection='3d')
+    surf = ax.plot_surface(X, Y, Z, cmap='viridis', 
+                          alpha=0.8, linewidth=0, antialiased=True)
+    plt.colorbar(surf)
+    
+    ax.scatter([best_solution[0]], [best_solution[1]], [best_value], 
+               c='red', s=100, marker='*', label='Найденный минимум')
+    ax.set_xlabel('x1')
+    ax.set_ylabel('x2')
+    ax.set_zlabel('f(x)')
+    plt.title(f'3D вид функции {func_name}')
+    plt.legend()
+    
+    plt.tight_layout()
+    plt.show()
+
+
+# Демонстрация работы алгоритма для всех функций
 if __name__ == "__main__":
-    print("=" * 60)
-    print("ГЕНЕТИЧЕСКИЙ АЛГОРИТМ ДЛЯ ПОИСКА МИНИМУМА ФУНКЦИИ")
-    print("=" * 60)
+    print("=" * 70)
+    print("ГЕНЕТИЧЕСКИЙ АЛГОРИТМ ДЛЯ ПОИСКА МИНИМУМА ФУНКЦИЙ")
+    print("=" * 70)
     
-    # Выберите тестовую функцию
-    test_function = rastrigin_function  # Можно заменить на sphere_function или rosenbrock_function
+    # Параметры алгоритма
     dim = 2  # Размерность задачи
+    population_size = 100
+    generations = 100
+    mutation_rate = 0.15
+    crossover_rate = 0.85
     
-    # Границы поиска (для функции Растригина обычно [-5.12, 5.12])
-    bounds = [(-5.12, 5.12) for _ in range(dim)]
+    # Список функций для тестирования
+    test_functions = [
+        ("Функция Растригина", rastrigin_function, [(-5.12, 5.12) for _ in range(dim)]),
+        ("Сферическая функция", sphere_function, [(-5.0, 5.0) for _ in range(dim)]),
+        ("Функция Розенброка", rosenbrock_function, [(-2.0, 2.0) for _ in range(dim)])
+    ]
     
-    # Создание и запуск генетического алгоритма
-    ga = GeneticAlgorithm(
-        func=test_function,
-        bounds=bounds,
-        population_size=100,
-        generations=100,
-        mutation_rate=0.15,
-        crossover_rate=0.85
-    )
+    results = []
     
-    print(f"\nОптимизация функции: {test_function.__name__}")
-    print(f"Размерность: {dim}")
-    print(f"Границы поиска: {bounds}")
-    print(f"Размер популяции: {ga.population_size}")
-    print(f"Количество поколений: {ga.generations}")
-    print("-" * 60)
+    # Тестирование всех функций
+    for func_name, func, bounds in test_functions:
+        print("\n" + "=" * 60)
+        print(f"ОПТИМИЗАЦИЯ: {func_name}")
+        print("=" * 60)
+        
+        print(f"Характеристики функции:")
+        print(f"  - Размерность: {dim}")
+        print(f"  - Границы поиска: {bounds}")
+        print(f"  - Глобальный минимум: {func([0]*dim) if 'Растригин' in func_name or 'Сферическая' in func_name else func([1]*dim)}")
+        
+        # Создание и запуск генетического алгоритма
+        ga = GeneticAlgorithm(
+            func=func,
+            bounds=bounds,
+            population_size=population_size,
+            generations=generations,
+            mutation_rate=mutation_rate,
+            crossover_rate=crossover_rate
+        )
+        
+        print(f"\nПараметры алгоритма:")
+        print(f"  - Размер популяции: {population_size}")
+        print(f"  - Количество поколений: {generations}")
+        print(f"  - Вероятность мутации: {mutation_rate}")
+        print(f"  - Вероятность кроссовера: {crossover_rate}")
+        print("-" * 60)
+        
+        # Запуск алгоритма
+        best_solution, best_value = ga.run()
+        
+        # Сохранение результатов
+        results.append({
+            'name': func_name,
+            'solution': best_solution,
+            'value': best_value,
+            'algorithm': ga
+        })
+        
+        # Визуализация сходимости для этой функции
+        ga.plot_history(f"Сходимость для {func_name}")
     
-    # Запуск алгоритма
-    best_solution, best_value = ga.run()
+    # Сводная таблица результатов
+    print("\n" + "=" * 70)
+    print("СВОДНАЯ ТАБЛИЦА РЕЗУЛЬТАТОВ")
+    print("=" * 70)
     
-    # Визуализация сходимости
-    ga.plot_history()
+    print(f"{'Функция':<25} {'Найденный минимум':<20} {'Параметры':<30}")
+    print("-" * 80)
     
-    # Визуализация функции (только для 2D)
+    for result in results:
+        func_name = result['name']
+        best_value = result['value']
+        best_solution = result['solution']
+        
+        print(f"{func_name:<25} {best_value:<20.10f} {str(np.round(best_solution, 6)):<30}")
+    
+    # Визуализация всех функций (только для 2D)
     if dim == 2:
-        # Создание сетки для визуализации
-        x = np.linspace(bounds[0][0], bounds[0][1], 100)
-        y = np.linspace(bounds[1][0], bounds[1][1], 100)
-        X, Y = np.meshgrid(x, y)
+        for result in results:
+            func_name = result['name']
+            func = None
+            
+            # Определяем, какая функция использовалась
+            if "Растригина" in func_name:
+                func = rastrigin_function
+                bounds = [(-5.12, 5.12) for _ in range(dim)]
+            elif "Сферическая" in func_name:
+                func = sphere_function
+                bounds = [(-5.0, 5.0) for _ in range(dim)]
+            elif "Розенброка" in func_name:
+                func = rosenbrock_function
+                bounds = [(-2.0, 2.0) for _ in range(dim)]
+            
+            plot_function_2d(func, result['solution'], result['value'], bounds, func_name)
+    
+    # Сравнительный график сходимости всех функций
+    plt.figure(figsize=(12, 8))
+    
+    for i, result in enumerate(results):
+        plt.subplot(2, 2, i+1)
+        generations = range(len(result['algorithm'].best_fitness_history))
         
-        # Вычисление значений функции
-        Z = np.zeros_like(X)
-        for i in range(X.shape[0]):
-            for j in range(X.shape[1]):
-                Z[i, j] = test_function([X[i, j], Y[i, j]])
+        plt.plot(generations, result['algorithm'].best_fitness_history, 'b-', linewidth=2, label='Лучшая приспособленность')
+        plt.plot(generations, result['algorithm'].avg_fitness_history, 'r--', linewidth=1.5, label='Средняя приспособленность')
         
-        # Построение графика
-        plt.figure(figsize=(12, 5))
-        
-        # Контурный график
-        plt.subplot(1, 2, 1)
-        contour = plt.contour(X, Y, Z, 50, cmap='viridis', alpha=0.8)
-        plt.colorbar(contour)
-        plt.scatter(best_solution[0], best_solution[1], c='red', s=100, 
-                   marker='*', label='Найденный минимум')
-        plt.xlabel('x1')
-        plt.ylabel('x2')
-        plt.title(f'Функция {test_function.__name__}')
+        plt.xlabel('Поколение')
+        plt.ylabel('Приспособленность (fitness)')
+        plt.title(f'Сходимость для {result["name"]}')
         plt.legend()
-        
-        # 3D поверхность
-        plt.subplot(1, 2, 2, projection='3d')
-        surf = plt.gca().plot_surface(X, Y, Z, cmap='viridis', 
-                                      alpha=0.8, linewidth=0, antialiased=True)
-        plt.colorbar(surf)
-        plt.scatter(best_solution[0], best_solution[1], best_value, 
-                   c='red', s=100, marker='*', label='Найденный минимум')
-        plt.xlabel('x1')
-        plt.ylabel('x2')
-        plt.title(f'3D вид функции {test_function.__name__}')
-        plt.legend()
-        
-        plt.tight_layout()
-        plt.show()
+        plt.grid(True, alpha=0.3)
+    
+    # Общий график лучших значений fitness
+    plt.subplot(2, 2, 4)
+    for result in results:
+        generations = range(len(result['algorithm'].best_fitness_history))
+        plt.plot(generations, result['algorithm'].best_fitness_history, linewidth=2, label=result['name'])
+    
+    plt.xlabel('Поколение')
+    plt.ylabel('Лучшая приспособленность')
+    plt.title('Сравнение сходимости всех функций')
+    plt.legend()
+    plt.grid(True, alpha=0.3)
+    
+    plt.tight_layout()
+    plt.show()

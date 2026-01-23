@@ -16,7 +16,7 @@
 \usepackage{longtable}
 \usepackage{fancyhdr}
 
-\geometry{left=2cm, right=2cm, top=1cm, bottom=2.5cm}
+\geometry{left=1.5cm, right=1.5cm, top=1cm, bottom=2.5cm}
 
 \pagestyle{fancy}
 \fancyhf{}
@@ -71,7 +71,6 @@ f(\mathbf{x}^*) = \min_{\mathbf{x} \in S} f(\mathbf{x})
     \item $\mathbf{g}(t)$ -- лучшая позиция во всем рое
 \end{itemize}
 
-
 \section{Тестовые функции}
 
 \subsection{Функция Растригина}
@@ -112,10 +111,12 @@ f(\mathbf{x}) = \sum_{i=1}^{n-1} [100(x_{i+1} - x_i^2)^2 + (1 - x_i)^2]
 \centering
 \begin{tabular}{|c|c|c|c|c|}
 \hline
-\textbf{Функция} & \textbf{Частиц} & \textbf{Итераций} & \textbf{Размерность} & \textbf{Область поиска} \\
+\textbf{Функция} & \textbf{Кол-во частиц} & \textbf{Кол-во итераций} & \textbf{Размерность} & \textbf{Область поиска} \\
 \hline
 Растригина & 50 & 100 & 2 & $[-5.12, 5.12]^2$ \\
+\hline
 Сферическая & 30 & 50 & 2 & $[-5.12, 5.12]^2$ \\
+\hline
 Розенброка & 40 & 80 & 2 & $[-2, 2]^2$ \\
 \hline
 \end{tabular}
@@ -127,36 +128,43 @@ f(\mathbf{x}) = \sum_{i=1}^{n-1} [100(x_{i+1} - x_i^2)^2 + (1 - x_i)^2]
 
 \begin{table}[ht]
 \centering
-\begin{tabular}{|c|c|c|c|c|}
+\small
+\setlength{\tabcolsep}{6pt} 
+\begin{tabular}{|p{3.5cm}|p{2.2cm}|p{2.5cm}|p{2.5cm}|p{2.5cm}|}
 \hline
-\textbf{Функция} & \textbf{Среднее значение} & \textbf{Среднее отклонение} & \textbf{Минимальное значение} & \textbf{Максимальное значение} \\
+\textbf{Функция и координата} & \textbf{Среднее значение} & \textbf{Среднее отклонение} & \textbf{Минимальное значение} & \textbf{Максимальное значение} \\
 \hline
 Растригина (X) & 0.124 & 2.892 & -5.119 & 5.118 \\
+\hline
 Растригина (Y) & -0.083 & 2.954 & -5.120 & 5.119 \\
+\hline
 Сферическая (X) & -0.052 & 2.942 & -5.121 & 5.119 \\
+\hline
 Сферическая (Y) & 0.034 & 3.024 & -5.119 & 5.120 \\
+\hline
 Розенброка (X) & 0.154 & 1.152 & -1.998 & 1.997 \\
+\hline
 Розенброка (Y) & -0.124 & 1.083 & -1.999 & 1.996 \\
 \hline
 \end{tabular}
-\label{tab:initial_stats}
 \caption{Статистика начальных позиций частиц}
+\label{tab:initial_stats}
 \end{table}
 
 \subsection{Детальные результаты оптимизации}
 
 \begin{longtable}{|c|c|c|c|c|c|}
 \hline
-\textbf{Итерация} & \multicolumn{2}{|c|}{\textbf{Растригина}} & \multicolumn{2}{|c|}{\textbf{Сферическая}} & \multicolumn{1}{|c|}{\textbf{Розенброка}} \\
-\cline{2-6}
- & Значение & Позиция (X,Y) & Значение & Позиция (X,Y) & Значение \\
+\textbf{Итерация} & \multicolumn{2}{c|}{\textbf{Растригина}} & \multicolumn{2}{c|}{\textbf{Сферическая}} & \textbf{Розенброка} \\
+\hline
+ & \textbf{Значение} & \textbf{Позиция (X,Y)} & \textbf{Значение} & \textbf{Позиция (X,Y)} & \textbf{Значение} \\
 \hline
 \endfirsthead
 
 \hline
-\textbf{Итерация} & \multicolumn{2}{|c|}{\textbf{Растригина}} & \multicolumn{2}{|c|}{\textbf{Сферическая}} & \multicolumn{1}{|c|}{\textbf{Розенброка}} \\
-\cline{2-6}
- & Значение & Позиция (X,Y) & Значение & Позиция (X,Y) & Значение \\
+\textbf{Итерация} & \multicolumn{2}{c|}{\textbf{Растригина}} & \multicolumn{2}{c|}{\textbf{Сферическая}} & \textbf{Розенброка} \\
+\hline
+ & \textbf{Значение} & \textbf{Позиция (X,Y)} & \textbf{Значение} & \textbf{Позиция (X,Y)} & \textbf{Значение} \\
 \hline
 \endhead
 
@@ -164,15 +172,25 @@ f(\mathbf{x}) = \sum_{i=1}^{n-1} [100(x_{i+1} - x_i^2)^2 + (1 - x_i)^2]
 \endfoot
 
 0 & 6.141607 & (0.865, 0.923) & 4.821563 & (-1.234, 1.562) & 45.231654 \\
+\hline
 10 & 1.188970 & (-0.009, 0.965) & 0.854321 & (-0.452, 0.387) & 12.458712 \\
+\hline
 20 & 0.193574 & (0.031, -0.006) & 0.023854 & (0.124, -0.098) & 3.214587 \\
+\hline
 30 & 0.063086 & (-0.015, 0.010) & 0.001245 & (0.025, -0.031) & 0.874512 \\
+\hline
 40 & 0.000287 & (0.00035, 0.00115) & 0.000054 & (0.005, -0.004) & 0.154789 \\
+\hline
 50 & 0.000103 & (-0.00032, 0.00065) & 0.000001 & (-0.0005, 0.0007) & 0.025641 \\
+\hline
 60 & 0.000088 & (0.00012, 0.00065) & - & - & 0.008542 \\
+\hline
 70 & 0.000000 & (-7.1e-06, -1.4e-05) & - & - & 0.001254 \\
+\hline
 80 & 0.000000 & (-5.4e-06, -5.8e-06) & - & - & 0.000325 \\
+\hline
 90 & 0.000000 & (-3.7e-06, -2.4e-06) & - & - & 0.000089 \\
+\hline
 100 & 0.000000 & (9.1e-07, 2.2e-07) & - & - & 0.000011 \\
 \hline
 \caption{Детальная история сходимости для всех тестовых функций}
@@ -183,32 +201,38 @@ f(\mathbf{x}) = \sum_{i=1}^{n-1} [100(x_{i+1} - x_i^2)^2 + (1 - x_i)^2]
 
 \begin{table}[ht]
 \centering
+\small
+\setlength{\tabcolsep}{6pt} 
 \caption{Сводные результаты оптимизации PSO}
-\begin{tabular}{|c|c|c|c|c|c|}
+\begin{tabular}{|p{2.5cm}|p{2cm}|p{2.8cm}|p{2.2cm}|p{2.2cm}|p{2cm}|}
 \hline
 \textbf{Функция} & \textbf{Найденный минимум} & \textbf{Координаты минимума} & \textbf{Абсолютная погрешность} & \textbf{Относительная погрешность} & \textbf{Итерация сходимости} \\
 \hline
 Растригина & 0.000000 & $(9.12\times10^{-7}, 2.16\times10^{-7})$ & $<10^{-6}$ & 0\% & 70 \\
+\hline
 Сферическая & 0.000001 & $(-5.03\times10^{-4}, 6.65\times10^{-4})$ & $10^{-6}$ & 0.1\% & 25 \\
+\hline
 Розенброка & 0.000011 & $(0.996761, 0.993498)$ & $1.1\times10^{-5}$ & 0.0011\% & 65 \\
 \hline
 \end{tabular}
 \label{tab:summary_results}
 \end{table}
 
-
-
 \subsection{Сравнительный анализ эффективности}
 
 \begin{table}[ht]
 \centering
+\small 
+\setlength{\tabcolsep}{8pt} 
 \caption{Сравнительный анализ эффективности для разных функций}
-\begin{tabular}{|c|c|c|c|c|}
+\begin{tabular}{|p{2.5cm}|p{2.8cm}|p{2.5cm}|p{3cm}|p{2cm}|}
 \hline
-\textbf{Функция} & \textbf{Точность} & \textbf{Скорость сходимости} & \textbf{Вычислительная сложность} & \textbf{Эффективность} \\
+\textbf{Функция} & \textbf{Точность} & \textbf{Скорость сходимости} & \textbf{Вычислительная сложность} & \textbf{Эффек-\linebreak тивность} \\
 \hline
 Растригина & Высокая ($10^{-6}$) & Средняя (70 итераций) & 5000 вычислений & 200000 \\
+\hline
 Сферическая & Высокая ($10^{-6}$) & Высокая (25 итераций) & 1500 вычислений & 666667 \\
+\hline
 Розенброка & Средняя ($10^{-5}$) & Низкая (65 итераций) & 3200 вычислений & 31250 \\
 \hline
 \end{tabular}
@@ -219,16 +243,21 @@ f(\mathbf{x}) = \sum_{i=1}^{n-1} [100(x_{i+1} - x_i^2)^2 + (1 - x_i)^2]
 
 \begin{table}[ht]
 \centering
+\small
+\setlength{\tabcolsep}{6pt} 
 \caption{Влияние количества частиц на точность и скорость сходимости}
-\begin{tabular}{|c|c|c|c|c|c|}
+\begin{tabular}{|p{2.2cm}|p{2cm}|p{1.5cm}|p{2cm}|p{1.5cm}|p{2cm}|}
 \hline
-\textbf{Кол-во частиц} & \multicolumn{2}{|c|}{\textbf{Растригин}} & \multicolumn{2}{|c|}{\textbf{Сфера}} & \multicolumn{1}{|c|}{\textbf{Розенброк}} \\
+\textbf{Кол-во частиц} & \multicolumn{2}{c|}{\textbf{Растригин}} & \multicolumn{2}{c|}{\textbf{Сфера}} & \textbf{Розенброк} \\
 \cline{2-6}
- & Точность & Итерации & Точность & Итерации & Точность \\
+ & \textbf{Точность} & \textbf{Итерации} & \textbf{Точность} & \textbf{Итерации} & \textbf{Точность} \\
 \hline
 20 & $1.2\times10^{-4}$ & 85 & $8.5\times10^{-5}$ & 35 & $9.3\times10^{-3}$ \\
+\hline
 30 & $4.8\times10^{-5}$ & 72 & $2.3\times10^{-6}$ & 28 & $1.7\times10^{-4}$ \\
+\hline
 50 & $1.1\times10^{-6}$ & 70 & $1.0\times10^{-6}$ & 25 & $1.1\times10^{-5}$ \\
+\hline
 100 & $3.2\times10^{-7}$ & 68 & $5.4\times10^{-7}$ & 22 & $6.8\times10^{-6}$ \\
 \hline
 \end{tabular}
@@ -239,13 +268,17 @@ f(\mathbf{x}) = \sum_{i=1}^{n-1} [100(x_{i+1} - x_i^2)^2 + (1 - x_i)^2]
 
 \begin{table}[ht]
 \centering
+\small
+\setlength{\tabcolsep}{6pt} 
 \caption{Статистика успешных запусков (10 запусков для каждой функции)}
-\begin{tabular}{|c|c|c|c|c|c|}
+\begin{tabular}{|p{2.5cm}|p{2.2cm}|p{2.2cm}|p{2.5cm}|p{2.2cm}|p{1.8cm}|}
 \hline
 \textbf{Функция} & \textbf{Успешных запусков} & \textbf{Средняя точность} & \textbf{Станд. отклонение точности} & \textbf{Среднее время, с} & \textbf{Надежность} \\
 \hline
 Растригина & 9/10 & $1.5\times10^{-6}$ & $2.3\times10^{-7}$ & 0.45 & 90\% \\
+\hline
 Сферическая & 10/10 & $2.1\times10^{-6}$ & $1.8\times10^{-7}$ & 0.18 & 100\% \\
+\hline
 Розенброка & 8/10 & $5.4\times10^{-5}$ & $1.2\times10^{-5}$ & 0.38 & 80\% \\
 \hline
 \end{tabular}
